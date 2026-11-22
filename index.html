@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paris in Revolution, 1789 to 1794</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f2ea; --ink: #1b2830; --soft: #5a6770; --rule: #d6cfbf; --accent: #8c2f39;
+    --serif: "Newsreader", Georgia, serif; --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.5 var(--sans); color: var(--ink); background: var(--paper); }
+  #map { position: absolute; inset: 0; }
+
+  .panel {
+    position: absolute; z-index: 2; top: 12px; left: 12px; width: 320px;
+    max-height: calc(100% - 24px); overflow-y: auto;
+    background: rgba(245,242,234,.97); border: 1px solid var(--rule); border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(27,40,48,.15); padding: 18px 18px 14px;
+  }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  h1 { font: 500 26px/1.1 var(--serif); margin: 0 0 6px; }
+  .sub { color: var(--soft); margin: 0 0 14px; }
+  .lang { display: flex; border: 1px solid var(--rule); border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+  .lang button { border: 0; background: none; font: 600 12px var(--sans); padding: 5px 10px; cursor: pointer; color: var(--soft); }
+  .lang button.on { background: var(--ink); color: #fff; }
+
+  h2 { font: 600 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 16px 0 8px; }
+  .legend label { display: flex; align-items: center; gap: 9px; padding: 4px 0; cursor: pointer; }
+  .legend input { margin: 0; accent-color: var(--ink); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); flex-shrink: 0; }
+  .count { margin-left: auto; color: var(--soft); font-size: 12px; }
+
+  select { width: 100%; font: 14px var(--sans); padding: 7px 8px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; color: var(--ink); }
+
+  .timeline .when { font: 500 20px var(--serif); margin-bottom: 4px; }
+  .timeline input[type=range] { width: 100%; accent-color: var(--accent); }
+  .ends { display: flex; justify-content: space-between; color: var(--soft); font-size: 12px; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .row button { flex: 1; font: 500 13px var(--sans); padding: 6px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; cursor: pointer; color: var(--ink); }
+
+  .credits { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 11.5px; color: var(--soft); }
+  .credits p { margin: 0 0 6px; }
+  .credits a { color: var(--soft); }
+  .sample { background: #fff3cd; border: 1px solid #e8d48a; border-radius: 6px; padding: 6px 8px; font-size: 12px; margin-bottom: 4px; }
+
+  .toggle { display: none; }
+
+  .maplibregl-popup-content { font: 14px/1.5 var(--sans); padding: 14px 16px; border-radius: 8px; max-width: 280px; }
+  .pop-date { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .pop-name { font: 500 19px/1.2 var(--serif); margin: 2px 0 6px; }
+  .pop-q { font-size: 12px; color: var(--soft); margin-top: 8px; }
+
+  @media (max-width: 640px) {
+    .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 12px 12px 0 0; }
+    .panel.closed .body { display: none; }
+    .toggle { display: inline-block; border: 1px solid var(--rule); background: #fff; border-radius: 99px; font: 600 12px var(--sans); padding: 5px 10px; margin-top: 2px; cursor: pointer; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel" id="panel">
+  <div class="top">
+    <div>
+      <h1 data-t="title"></h1>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="fr">FR</button><button data-lang="en">EN</button>
+    </div>
+  </div>
+  <p class="sub" data-t="subtitle"></p>
+  <button class="toggle" id="toggle" data-t="hide"></button>
+
+  <div class="body">
+    <h2 data-t="when"></h2>
+    <div class="timeline">
+      <div class="when" id="when"></div>
+      <input type="range" id="slider" min="0" max="71" value="71" aria-label="Timeline">
+      <div class="ends"><span>1789</span><span>1794</span></div>
+      <div class="row">
+        <button id="play" data-t="play"></button>
+        <button id="all" data-t="showAll"></button>
+      </div>
+    </div>
+
+    <h2 data-t="events"></h2>
+    <div class="legend" id="legend"></div>
+
+    <h2 data-t="quartier"></h2>
+    <select id="quartier"></select>
+
+    <div class="credits">
+      <p class="sample" data-t="sampleNote"></p>
+      <p data-t="credits"></p>
+      <p data-t="mapBy"></p>
+    </div>
+  </div>
+</div>
+
+<script src="maplibre-gl.js"></script>
+<script>
+// ---------------------------------------------------------------------------
+// Settings. Swap the data file and categories here; nothing else needs editing.
+// ---------------------------------------------------------------------------
+var DATA_URL = "sites.geojson";        // points: date, type, quartier, name_fr/en, desc_fr/en
+var QUARTIERS_URL = "quartiers.geojson"; // optional outlines; the map works without it
+var START = { y: 1789, m: 1 };         // first month on the timeline
+var MONTHS = 72;                       // Jan 1789 to Dec 1794
+
+var TYPES = [
+  { id: "uprising", color: "#8c2f39", fr: "Insurrections et journées", en: "Uprisings" },
+  { id: "assembly", color: "#2c6a88", fr: "Assemblées et clubs",      en: "Assemblies and clubs" },
+  { id: "justice",  color: "#3b3b3b", fr: "Justice et exécutions",     en: "Justice and executions" },
+  { id: "festival", color: "#c08a2c", fr: "Fêtes révolutionnaires", en: "Revolutionary festivals" }
+];
+
+var T = {
+  fr: {
+    title: "Paris en Révolution", subtitle: "Les lieux de la Révolution, quartier par quartier, de 1789 à 1794.",
+    when: "Chronologie", events: "Événements", quartier: "Quartier", allQ: "Tous les quartiers",
+    allDates: "Toutes les dates", play: "▶ Lecture", pause: "❚❚ Pause", showAll: "Tout afficher", hide: "Masquer", show: "Afficher",
+    upTo: "Jusqu'à ", sampleNote: "Données d'exemple. Les 123 sites du Parcours Révolution arrivent bientôt.",
+    credits: "Sources : Parcours Révolution. Fond de carte : OpenFreeMap, © contributeurs OpenStreetMap.",
+    mapBy: "Carte par Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
+    months: ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
+  },
+  en: {
+    title: "Paris in Revolution", subtitle: "The sites of the Revolution, quartier by quartier, 1789 to 1794.",
+    when: "Timeline", events: "Events", quartier: "Quartier", allQ: "All quartiers",
+    allDates: "All dates", play: "▶ Play", pause: "❚❚ Pause", showAll: "Show all", hide: "Hide", show: "Show",
+    upTo: "Up to ", sampleNote: "Sample data. The 123 Parcours Révolution sites are coming soon.",
+    credits: "Sources: Parcours Révolution. Basemap: OpenFreeMap, © OpenStreetMap contributors.",
+    mapBy: "Map by Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
+    months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+  }
+};
+
+// ---------------------------------------------------------------------------
+var lang = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+try { lang = localStorage.getItem("pr-lang") || lang; } catch (e) {}
+var state = { month: MONTHS - 1, quartier: "", hidden: {}, data: null, timer: null };
+
+function monthIndex(iso) {
+  var p = iso.split("-");
+  return (parseInt(p[0], 10) - START.y) * 12 + (parseInt(p[1], 10) - START.m);
+}
+function monthLabel(i) {
+  var y = START.y + Math.floor((i + START.m - 1) / 12), m = (i + START.m - 1) % 12;
+  return T[lang].months[m] + " " + y;
+}
+function fmtDate(iso) {
+  var p = iso.split("-"), d = parseInt(p[2], 10), m = T[lang].months[parseInt(p[1], 10) - 1];
+  return lang === "fr" ? d + " " + m + " " + p[0] : m + " " + d + ", " + p[0];
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+var map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/positron",
+  center: [2.335, 48.857], zoom: 12.6, minZoom: 10, maxZoom: 18,
+  attributionControl: { compact: true }
+});
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+map.on("load", function () {
+  // Optional quartier outlines
+  fetch(QUARTIERS_URL).then(function (r) { return r.ok ? r.json() : null; }).then(function (q) {
+    if (!q) return;
+    map.addSource("quartiers", { type: "geojson", data: q });
+    map.addLayer({ id: "quartiers-line", type: "line", source: "quartiers",
+      paint: { "line-color": "#8c2f39", "line-opacity": .35, "line-width": 1.2, "line-dasharray": [3, 2] } }, TYPES[0].id);
+  }).catch(function () {});
+
+  fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (data) {
+    data.features.forEach(function (f) { f.properties.month = monthIndex(f.properties.date); });
+    state.data = data;
+    map.addSource("sites", { type: "geojson", data: data });
+
+    // One layer per category so legend toggles are instant
+    TYPES.forEach(function (t) {
+      map.addLayer({ id: t.id, type: "circle", source: "sites",
+        paint: {
+          "circle-color": t.color,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 4, 15, 9],
+          "circle-stroke-color": "#fff", "circle-stroke-width": 1.8
+        } });
+      map.on("click", t.id, function (e) { popup(e.features[0], e.lngLat); });
+      map.on("mouseenter", t.id, function () { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", t.id, function () { map.getCanvas().style.cursor = ""; });
+    });
+
+    // Frame all sites, leaving room for the panel
+    var b = new maplibregl.LngLatBounds();
+    data.features.forEach(function (f) { b.extend(f.geometry.coordinates); });
+    var small = window.innerWidth <= 640;
+    map.fitBounds(b, { maxZoom: 15, duration: 0,
+      padding: small ? { top: 60, right: 40, bottom: Math.round(window.innerHeight * 0.55) + 20, left: 40 }
+                     : { top: 60, right: 60, bottom: 60, left: 380 } });
+
+    buildQuartiers();
+    render();
+  });
+});
+
+function popup(f, lngLat) {
+  var p = f.properties;
+  new maplibregl.Popup({ offset: 10 }).setLngLat(lngLat).setHTML(
+    "<div class='pop-date'>" + esc(fmtDate(p.date)) + "</div>" +
+    "<div class='pop-name'>" + esc(p["name_" + lang]) + "</div>" +
+    "<div>" + esc(p["desc_" + lang]) + "</div>" +
+    "<div class='pop-q'>" + esc(T[lang].quartier) + (lang === "fr" ? " : " : ": ") + esc(p.quartier) + "</div>"
+  ).addTo(map);
+}
+
+function applyFilters() {
+  if (!state.data) return;
+  TYPES.forEach(function (t) {
+    var f = ["all", ["==", ["get", "type"], t.id], ["<=", ["get", "month"], state.month]];
+    if (state.quartier) f.push(["==", ["get", "quartier"], state.quartier]);
+    map.setFilter(t.id, f);
+    map.setLayoutProperty(t.id, "visibility", state.hidden[t.id] ? "none" : "visible");
+  });
+  // Counts reflect timeline and quartier, not the category toggles
+  var counts = {};
+  state.data.features.forEach(function (f) {
+    var p = f.properties;
+    if (p.month <= state.month && (!state.quartier || p.quartier === state.quartier)) counts[p.type] = (counts[p.type] || 0) + 1;
+  });
+  TYPES.forEach(function (t) { var el = document.getElementById("count-" + t.id); if (el) el.textContent = counts[t.id] || 0; });
+}
+
+function buildLegend() {
+  var box = document.getElementById("legend");
+  box.innerHTML = "";
+  TYPES.forEach(function (t) {
+    var l = document.createElement("label");
+    l.innerHTML = "<input type='checkbox'" + (state.hidden[t.id] ? "" : " checked") + "> <span class='dot' style='background:" + t.color +
+      "'></span><span>" + esc(t[lang]) + "</span><span class='count' id='count-" + t.id + "'></span>";
+    l.querySelector("input").addEventListener("change", function (e) { state.hidden[t.id] = !e.target.checked; applyFilters(); });
+    box.appendChild(l);
+  });
+}
+
+function buildQuartiers() {
+  var sel = document.getElementById("quartier");
+  var names = {};
+  if (state.data) state.data.features.forEach(function (f) { names[f.properties.quartier] = 1; });
+  sel.innerHTML = "<option value=''>" + esc(T[lang].allQ) + "</option>" +
+    Object.keys(names).sort(function (a, b) { return a.localeCompare(b, "fr"); }).map(function (n) {
+      return "<option" + (n === state.quartier ? " selected" : "") + ">" + esc(n) + "</option>";
+    }).join("");
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(function (el) {
+    var k = el.getAttribute("data-t");
+    if (k === "play") { el.textContent = state.timer ? T[lang].pause : T[lang].play; return; }
+    if (k === "hide") { el.textContent = document.getElementById("panel").classList.contains("closed") ? T[lang].show : T[lang].hide; return; }
+    el.innerHTML = T[lang][k];
+  });
+  document.querySelectorAll(".lang button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
+  document.getElementById("when").textContent = state.month >= MONTHS - 1 ? T[lang].allDates : T[lang].upTo + monthLabel(state.month);
+  buildLegend();
+  buildQuartiers();
+  applyFilters();
+}
+
+document.querySelectorAll(".lang button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    lang = b.getAttribute("data-lang");
+    try { localStorage.setItem("pr-lang", lang); } catch (e) {}
+    render();
+  });
+});
+
+var slider = document.getElementById("slider");
+slider.addEventListener("input", function () { state.month = parseInt(slider.value, 10); stop(); render(); });
+document.getElementById("all").addEventListener("click", function () { stop(); state.month = MONTHS - 1; slider.value = state.month; render(); });
+document.getElementById("quartier").addEventListener("change", function (e) { state.quartier = e.target.value; applyFilters(); });
+
+function stop() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+document.getElementById("play").addEventListener("click", function () {
+  if (state.timer) { stop(); render(); return; }
+  if (state.month >= MONTHS - 1) state.month = 0;
+  state.timer = setInterval(function () {
+    state.month += 1;
+    if (state.month >= MONTHS - 1) { state.month = MONTHS - 1; stop(); }
+    slider.value = state.month; render();
+  }, 350);
+  render();
+});
+
+document.getElementById("toggle").addEventListener("click", function () {
+  document.getElementById("panel").classList.toggle("closed"); render();
+});
+</script>
+</body>
+</html>
