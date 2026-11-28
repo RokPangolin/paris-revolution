@@ -338,17 +338,38 @@
    "source": "omt",
    "source-layer": "place",
    "filter": [
-    "in",
+    "all",
     [
-     "get",
-     "class"
+     "in",
+     [
+      "get",
+      "class"
+     ],
+     [
+      "literal",
+      [
+       "suburb",
+       "quarter",
+       "neighbourhood"
+      ]
+     ]
     ],
     [
-     "literal",
+     "!",
      [
-      "suburb",
-      "quarter",
-      "neighbourhood"
+      "in",
+      "rrondissement",
+      [
+       "coalesce",
+       [
+        "get",
+        "name:fr"
+       ],
+       [
+        "get",
+        "name"
+       ]
+      ]
      ]
     ]
    ],
