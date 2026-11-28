@@ -50,6 +50,10 @@
   .credits a { color: var(--soft); }
   
 
+  .seg { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .seg button { flex: 1; border: 0; background: #fff; font: 500 13px var(--sans); padding: 6px; cursor: pointer; color: var(--soft); }
+  .seg button.on { background: var(--ink); color: #fff; }
+
   .toggle { display: none; }
 
   .maplibregl-popup-content { font: 14px/1.5 var(--sans); padding: 14px 16px; border-radius: 8px; max-width: 280px; }
@@ -81,6 +85,11 @@
   <button class="toggle" id="toggle" data-t="hide"></button>
 
   <div class="body">
+    <div id="basebox" hidden>
+      <h2 data-t="base"></h2>
+      <div class="seg" id="base"><button data-base="1790" data-t="b1790"></button><button data-base="today" data-t="today"></button></div>
+    </div>
+
     <h2 data-t="when"></h2>
     <div class="timeline">
       <div class="when" id="when"></div>
@@ -106,12 +115,14 @@
 </div>
 
 <script src="maplibre-gl.js"></script>
+<script src="pmtiles.js"></script>
 <script>
 // ---------------------------------------------------------------------------
 // Settings. Swap the data file and categories here; nothing else needs editing.
 // ---------------------------------------------------------------------------
 var DATA_URL = "sites.geojson";        // points: date (YYYY-MM-DD or YYYY-MM), type, who, name_fr/en, desc_fr/en
 var FILTER = "who";                    // field used by the drop-down filter
+var HISTORIC_URL = "plan-1790.pmtiles";  // georeferenced 1790 plan; the switch appears only if this file exists
 var START = { y: 1789, m: 1 };         // first month on the timeline
 var MONTHS = 84;                       // Jan 1789 to Dec 1795
 
@@ -127,7 +138,8 @@ var T = {
     title: "Les femmes de la Révolution", subtitle: "Paris, 1789 à 1795. Elles ont marché, écrit, combattu et payé de leur vie. Suivez leur trace, lieu par lieu.",
     when: "Chronologie", events: "Lieux", who: "Femmes", allQ: "Toutes les femmes", whoLabel: "Qui",
     allDates: "Toutes les dates", play: "▶ Lecture", pause: "❚❚ Pause", showAll: "Tout afficher", hide: "Masquer", show: "Afficher",
-    upTo: "Jusqu'à ",
+    upTo: "Jusqu'à ", base: "Fond de carte", b1790: "Plan de 1790", today: "Aujourd'hui",
+    histCredit: "Plan de 1790 : Mondhare et Jean, Harvard Map Collection, Harvard College Library.",
     credits: "Choix des lieux et textes : Deron Bennett, d'après des sources historiques publiées. Positions approximatives pour les lieux disparus. Fond de carte : OpenFreeMap, © contributeurs OpenStreetMap.",
     mapBy: "Carte par Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
     months: ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
@@ -136,7 +148,8 @@ var T = {
     title: "Women of the Revolution", subtitle: "Paris, 1789 to 1795. They marched, wrote, fought and paid with their lives. Follow their trail, place by place.",
     when: "Timeline", events: "Places", who: "Women", allQ: "All women", whoLabel: "Who",
     allDates: "All dates", play: "▶ Play", pause: "❚❚ Pause", showAll: "Show all", hide: "Hide", show: "Show",
-    upTo: "Up to ",
+    upTo: "Up to ", base: "Basemap", b1790: "1790 plan", today: "Today",
+    histCredit: "1790 plan: Mondhare et Jean, Harvard Map Collection, Harvard College Library.",
     credits: "Site selection and text: Deron Bennett, from published historical sources. Locations of vanished buildings are approximate. Basemap: OpenFreeMap, © OpenStreetMap contributors.",
     mapBy: "Map by Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
     months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
@@ -146,7 +159,10 @@ var T = {
 // ---------------------------------------------------------------------------
 var lang = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
 try { lang = localStorage.getItem("pr-lang") || lang; } catch (e) {}
-var state = { month: MONTHS - 1, quartier: "", hidden: {}, data: null, timer: null };
+var state = { month: MONTHS - 1, quartier: "", hidden: {}, data: null, timer: null, base: "1790", hasHistoric: false };
+
+var protocol = new pmtiles.Protocol();
+maplibregl.addProtocol("pmtiles", protocol.tile);
 
 function monthIndex(iso) {
   var p = iso.split("-");
@@ -166,7 +182,7 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function 
 
 var map = new maplibregl.Map({
   container: "map",
-  style: "https://tiles.openfreemap.org/styles/positron",
+  style: "style.json",
   center: [2.335, 48.857], zoom: 12.6, minZoom: 10, maxZoom: 18,
   attributionControl: { compact: true }
 });
@@ -174,6 +190,17 @@ map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-ri
 map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
 map.on("load", function () {
+  // Optional 1790 plan, drawn over the modern base and under the sites
+  fetch(HISTORIC_URL, { method: "HEAD" }).then(function (r) {
+    if (!r.ok) return;
+    var abs = new URL(HISTORIC_URL, location.href).href;
+    map.addSource("plan1790", { type: "raster", url: "pmtiles://" + abs, tileSize: 256 });
+    map.addLayer({ id: "plan1790", type: "raster", source: "plan1790", paint: { "raster-opacity": 1 } }, map.getLayer(TYPES[0].id) ? TYPES[0].id : undefined);
+    state.hasHistoric = true;
+    document.getElementById("basebox").hidden = false;
+    render();
+  }).catch(function () {});
+
   fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (data) {
     data.features.forEach(function (f) { f.properties.month = monthIndex(f.properties.date); });
     state.data = data;
@@ -269,7 +296,17 @@ function render() {
   buildLegend();
   buildQuartiers();
   applyFilters();
+  document.querySelectorAll("#base button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-base") === state.base); });
+  if (state.hasHistoric) {
+    map.setLayoutProperty("plan1790", "visibility", state.base === "1790" ? "visible" : "none");
+    var c = document.querySelector("[data-t=credits]");
+    if (state.base === "1790") c.innerHTML = T[lang].histCredit + " " + T[lang].credits;
+  }
 }
+
+document.querySelectorAll("#base button").forEach(function (b) {
+  b.addEventListener("click", function () { state.base = b.getAttribute("data-base"); render(); });
+});
 
 document.querySelectorAll(".lang button").forEach(function (b) {
   b.addEventListener("click", function () {
