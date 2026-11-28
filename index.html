@@ -336,6 +336,8 @@ document.getElementById("play").addEventListener("click", function () {
 document.getElementById("toggle").addEventListener("click", function () {
   document.getElementById("panel").classList.toggle("closed"); render();
 });
+
+render(); // fill the panel right away, before the map and data finish loading
 </script>
 </body>
 </html>
