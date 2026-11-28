@@ -1,51 +1,488 @@
 {
-  "type": "FeatureCollection",
-  "name": "sites_SAMPLE_replace_with_parcours_revolution",
-  "features": [
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.3359, 48.8638]},
-     "properties": {"id": 1, "date": "1789-07-12", "type": "uprising", "quartier": "Palais-Royal",
-       "name_fr": "Palais-Royal", "name_en": "Palais-Royal",
-       "desc_fr": "Exemple : Camille Desmoulins appelle la foule aux armes dans les jardins.",
-       "desc_en": "Sample: Camille Desmoulins calls the crowd to arms in the gardens."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.3692, 48.8532]},
-     "properties": {"id": 2, "date": "1789-07-14", "type": "uprising", "quartier": "Faubourg Saint-Antoine",
-       "name_fr": "Prise de la Bastille", "name_en": "Storming of the Bastille",
-       "desc_fr": "Exemple : la forteresse royale tombe aux mains des Parisiens.",
-       "desc_en": "Sample: the royal fortress falls to the people of Paris."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.3522, 48.8565]},
-     "properties": {"id": 3, "date": "1789-07-15", "type": "assembly", "quartier": "Hôtel de Ville",
-       "name_fr": "Hôtel de Ville", "name_en": "City Hall",
-       "desc_fr": "Exemple : Bailly devient le premier maire de Paris.",
-       "desc_en": "Sample: Bailly becomes the first mayor of Paris."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.3412, 48.8508]},
-     "properties": {"id": 4, "date": "1790-04-27", "type": "assembly", "quartier": "Théâtre-Français",
-       "name_fr": "Club des Cordeliers", "name_en": "Cordeliers Club",
-       "desc_fr": "Exemple : Danton et Marat animent le club.",
-       "desc_en": "Sample: Danton and Marat lead the club's debates."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.2945, 48.8556]},
-     "properties": {"id": 5, "date": "1790-07-14", "type": "festival", "quartier": "Champ-de-Mars",
-       "name_fr": "Fête de la Fédération", "name_en": "Festival of the Federation",
-       "desc_fr": "Exemple : un an après la Bastille, une grande fête nationale.",
-       "desc_en": "Sample: a national celebration one year after the Bastille."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.3305, 48.8638]},
-     "properties": {"id": 6, "date": "1792-08-10", "type": "uprising", "quartier": "Tuileries",
-       "name_fr": "Prise des Tuileries", "name_en": "Storming of the Tuileries",
-       "desc_fr": "Exemple : la chute de la monarchie.",
-       "desc_en": "Sample: the fall of the monarchy."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.3212, 48.8656]},
-     "properties": {"id": 7, "date": "1793-01-21", "type": "justice", "quartier": "Tuileries",
-       "name_fr": "Place de la Révolution", "name_en": "Place de la Révolution",
-       "desc_fr": "Exemple : exécution de Louis XVI.",
-       "desc_en": "Sample: execution of Louis XVI."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.3456, 48.8560]},
-     "properties": {"id": 8, "date": "1793-03-10", "type": "justice", "quartier": "Cité",
-       "name_fr": "Conciergerie", "name_en": "Conciergerie",
-       "desc_fr": "Exemple : siège du Tribunal révolutionnaire.",
-       "desc_en": "Sample: seat of the Revolutionary Tribunal."}},
-    {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.2980, 48.8545]},
-     "properties": {"id": 9, "date": "1794-06-08", "type": "festival", "quartier": "Champ-de-Mars",
-       "name_fr": "Fête de l'Être suprême", "name_en": "Festival of the Supreme Being",
-       "desc_fr": "Exemple : la grande fête organisée par Robespierre.",
-       "desc_en": "Sample: the great festival staged by Robespierre."}}
-  ]
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3688,
+     48.8533
+    ]
+   },
+   "properties": {
+    "id": 1,
+    "date": "1789-07-14",
+    "type": "crowd",
+    "who": "Marie Charpentier",
+    "name_fr": "La prise de la Bastille",
+    "name_en": "The storming of the Bastille",
+    "desc_fr": "Parmi les assaillants, une blanchisseuse du faubourg Saint-Marcel, Marie Charpentier. Elle sera la seule femme reconnue officiellement parmi les « vainqueurs de la Bastille ».",
+    "desc_en": "Among the attackers was Marie Charpentier, a laundress from the Faubourg Saint-Marcel. She became the only woman officially listed among the \"victors of the Bastille\".",
+    "who_en": "Marie Charpentier"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3522,
+     48.8565
+    ]
+   },
+   "properties": {
+    "id": 2,
+    "date": "1789-10-05",
+    "type": "crowd",
+    "who": "Les Parisiennes",
+    "name_fr": "Le départ de la marche sur Versailles",
+    "name_en": "The march on Versailles sets out",
+    "desc_fr": "Furieuses du prix du pain, des femmes des marchés et des faubourgs se rassemblent devant l'Hôtel de Ville, puis marchent une vingtaine de kilomètres jusqu'à Versailles sous la pluie.",
+    "desc_en": "Angry at the price of bread, women from the markets and the faubourgs gathered outside the Hôtel de Ville, then walked some 20 km to Versailles in the rain.",
+    "who_en": "Parisian women"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.332,
+     48.862
+    ]
+   },
+   "properties": {
+    "id": 3,
+    "date": "1789-10-06",
+    "type": "life",
+    "who": "Marie-Antoinette",
+    "name_fr": "Le retour du roi aux Tuileries",
+    "name_en": "The king brought back to the Tuileries",
+    "desc_fr": "Le lendemain, la foule ramène la famille royale à Paris. Marie-Antoinette s'installe aux Tuileries, un palais à moitié vide, sous le regard constant des Parisiens.",
+    "desc_en": "The next day the crowd brought the royal family back to Paris. Marie-Antoinette moved into the half-empty Tuileries palace, now under the constant watch of Parisians.",
+    "who_en": "Marie-Antoinette"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.298,
+     48.8556
+    ]
+   },
+   "properties": {
+    "id": 4,
+    "date": "1790-07-14",
+    "type": "crowd",
+    "who": "Les Parisiennes",
+    "name_fr": "La fête de la Fédération",
+    "name_en": "The Festival of the Federation",
+    "desc_fr": "Pour être prêt à temps, le Champ-de-Mars est terrassé par des milliers de volontaires, femmes comprises, qui manient la pelle et la brouette aux côtés des hommes.",
+    "desc_en": "To finish the Champ-de-Mars in time, thousands of volunteers, women among them, dug and wheeled earth alongside the men.",
+    "who_en": "Parisian women"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3395,
+     48.8556
+    ]
+   },
+   "properties": {
+    "id": 5,
+    "date": "1791-02",
+    "type": "voice",
+    "who": "Manon Roland",
+    "name_fr": "Le salon de l'hôtel Britannique",
+    "name_en": "The salon at the Hôtel Britannique",
+    "desc_fr": "Arrivée de Lyon avec son mari, Manon Roland reçoit les futurs Girondins dans son appartement de la rue Guénégaud. Elle n'y parle presque pas, mais elle écrit, conseille et oriente.",
+    "desc_en": "Newly arrived from Lyon with her husband, Manon Roland hosted the future Girondins in her rooms on rue Guénégaud. She said little there, but she wrote, advised and steered.",
+    "who_en": "Manon Roland"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3348,
+     48.8492
+    ]
+   },
+   "properties": {
+    "id": 6,
+    "date": "1791-09",
+    "type": "voice",
+    "who": "Olympe de Gouges",
+    "name_fr": "La Déclaration des droits de la femme",
+    "name_en": "The Declaration of the Rights of Woman",
+    "desc_fr": "Depuis la rue Servandoni, Olympe de Gouges publie sa Déclaration des droits de la femme et de la citoyenne, réponse article par article à celle de 1789.",
+    "desc_en": "From rue Servandoni, Olympe de Gouges published her Declaration of the Rights of Woman and of the Female Citizen, an article-by-article answer to the 1789 declaration.",
+    "who_en": "Olympe de Gouges"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3275,
+     48.865
+    ]
+   },
+   "properties": {
+    "id": 7,
+    "date": "1792-03-06",
+    "type": "voice",
+    "who": "Pauline Léon",
+    "name_fr": "Une pétition pour porter les armes",
+    "name_en": "A petition to bear arms",
+    "desc_fr": "À la salle du Manège, Pauline Léon lit devant l'Assemblée une pétition signée par plus de 300 Parisiennes qui demandent le droit de s'armer pour défendre la Révolution.",
+    "desc_en": "In the Salle du Manège, Pauline Léon read to the Assembly a petition from more than 300 Parisian women asking for the right to arm themselves in defense of the Revolution.",
+    "who_en": "Pauline Léon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3605,
+     48.8645
+    ]
+   },
+   "properties": {
+    "id": 8,
+    "date": "1792-08-13",
+    "type": "prison",
+    "who": "Marie-Antoinette",
+    "name_fr": "La tour du Temple",
+    "name_en": "The Temple tower",
+    "desc_fr": "Après la chute de la monarchie, la reine est enfermée au Temple avec sa famille. Elle y apprend l'exécution du roi en janvier 1793.",
+    "desc_en": "After the fall of the monarchy, the queen was locked in the Temple with her family. It was here she learned of the king's execution in January 1793.",
+    "who_en": "Marie-Antoinette"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3605,
+     48.856
+    ]
+   },
+   "properties": {
+    "id": 9,
+    "date": "1792-09-03",
+    "type": "prison",
+    "who": "Princesse de Lamballe",
+    "name_fr": "La prison de la Force",
+    "name_en": "La Force prison",
+    "desc_fr": "Amie de la reine, la princesse de Lamballe est tuée lors des massacres de Septembre. Sa tête est promenée jusque sous les fenêtres du Temple.",
+    "desc_en": "A close friend of the queen, the Princesse de Lamballe was killed in the September Massacres. Her head was carried on a pike to the windows of the Temple.",
+    "who_en": "Princesse de Lamballe"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.364,
+     48.8385
+    ]
+   },
+   "properties": {
+    "id": 10,
+    "date": "1792-09-04",
+    "type": "prison",
+    "who": "Les détenues",
+    "name_fr": "Les massacres à la Salpêtrière",
+    "name_en": "Massacre at the Salpêtrière",
+    "desc_fr": "Les massacres de Septembre atteignent aussi la Salpêtrière, prison et hospice de femmes. Plusieurs dizaines de détenues, souvent pauvres, y sont tuées.",
+    "desc_en": "The September Massacres also reached the Salpêtrière, a women's prison and hospice. Several dozen inmates, most of them poor, were killed.",
+    "who_en": "The women prisoners"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3315,
+     48.8665
+    ]
+   },
+   "properties": {
+    "id": 11,
+    "date": "1793-05-10",
+    "type": "voice",
+    "who": "Pauline Léon et Claire Lacombe",
+    "name_fr": "Les Citoyennes républicaines révolutionnaires",
+    "name_en": "The Revolutionary Republican Women",
+    "desc_fr": "Pauline Léon et Claire Lacombe fondent un club réservé aux femmes, qui se réunit d'abord dans la bibliothèque des Jacobins, rue Saint-Honoré.",
+    "desc_en": "Pauline Léon and Claire Lacombe founded a club for women only, which first met in the library of the Jacobins on rue Saint-Honoré.",
+    "who_en": "Pauline Léon and Claire Lacombe"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.329,
+     48.8648
+    ]
+   },
+   "properties": {
+    "id": 12,
+    "date": "1793-05-15",
+    "type": "life",
+    "who": "Théroigne de Méricourt",
+    "name_fr": "Théroigne de Méricourt agressée",
+    "name_en": "Théroigne de Méricourt attacked",
+    "desc_fr": "Figure des grandes journées, Théroigne de Méricourt est déshabillée et fouettée par des militantes jacobines près de l'entrée de la Convention. Elle ne s'en remettra jamais.",
+    "desc_en": "A familiar face at the great revolutionary days, Théroigne de Méricourt was stripped and beaten by Jacobin women near the doors of the Convention. She never recovered.",
+    "who_en": "Théroigne de Méricourt"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3548,
+     48.8421
+    ]
+   },
+   "properties": {
+    "id": 13,
+    "date": "1793-06",
+    "type": "prison",
+    "who": "Manon Roland",
+    "name_fr": "Sainte-Pélagie",
+    "name_en": "Sainte-Pélagie prison",
+    "desc_fr": "Arrêtée avec la chute des Girondins, Manon Roland écrit ses mémoires dans sa cellule. Elle est guillotinée le 8 novembre 1793.",
+    "desc_en": "Arrested when the Girondins fell, Manon Roland wrote her memoirs in her cell here. She was guillotined on November 8, 1793.",
+    "who_en": "Manon Roland"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3432,
+     48.865
+    ]
+   },
+   "properties": {
+    "id": 14,
+    "date": "1793-07-11",
+    "type": "life",
+    "who": "Charlotte Corday",
+    "name_fr": "L'hôtel de la Providence",
+    "name_en": "The Hôtel de la Providence",
+    "desc_fr": "Venue de Caen, Charlotte Corday prend une chambre rue des Vieux-Augustins. Elle a un seul projet : tuer Marat, qu'elle tient pour responsable de la guerre civile.",
+    "desc_en": "Arriving from Caen, Charlotte Corday took a room on rue des Vieux-Augustins. She had a single plan: to kill Marat, whom she blamed for the civil war.",
+    "who_en": "Charlotte Corday"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3405,
+     48.8508
+    ]
+   },
+   "properties": {
+    "id": 15,
+    "date": "1793-07-13",
+    "type": "life",
+    "who": "Charlotte Corday",
+    "name_fr": "L'assassinat de Marat",
+    "name_en": "The killing of Marat",
+    "desc_fr": "Reçue chez Marat, rue des Cordeliers, sous prétexte de lui livrer des noms, elle le poignarde dans sa baignoire.",
+    "desc_en": "Admitted to Marat's home on rue des Cordeliers on the pretext of giving him names, she stabbed him in his bath.",
+    "who_en": "Charlotte Corday"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3448,
+     48.8556
+    ]
+   },
+   "properties": {
+    "id": 16,
+    "date": "1793-07-17",
+    "type": "prison",
+    "who": "Charlotte Corday",
+    "name_fr": "Le procès de Charlotte Corday",
+    "name_en": "Charlotte Corday's trial",
+    "desc_fr": "Jugée par le Tribunal révolutionnaire au Palais de justice, elle revendique seule son geste. Elle est guillotinée le soir même.",
+    "desc_en": "Tried by the Revolutionary Tribunal at the Palais de Justice, she claimed the act as hers alone. She was guillotined that same evening.",
+    "who_en": "Charlotte Corday"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3462,
+     48.8562
+    ]
+   },
+   "properties": {
+    "id": 17,
+    "date": "1793-08-02",
+    "type": "prison",
+    "who": "Marie-Antoinette",
+    "name_fr": "La Conciergerie",
+    "name_en": "The Conciergerie",
+    "desc_fr": "Séparée de son fils, la reine est transférée à la Conciergerie. Elle y attend son procès pendant plus de deux mois, puis est guillotinée le 16 octobre 1793.",
+    "desc_en": "Separated from her son, the queen was moved to the Conciergerie. She waited more than two months for her trial, and was guillotined on October 16, 1793.",
+    "who_en": "Marie-Antoinette"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.345,
+     48.8634
+    ]
+   },
+   "properties": {
+    "id": 18,
+    "date": "1793-10-28",
+    "type": "crowd",
+    "who": "Les Parisiennes",
+    "name_fr": "Bagarre à Saint-Eustache",
+    "name_en": "A brawl at Saint-Eustache",
+    "desc_fr": "Les femmes des Halles, hostiles au club qui veut imposer le bonnet rouge, envahissent sa séance près de Saint-Eustache. La rixe sert de prétexte à la Convention.",
+    "desc_en": "Market women from Les Halles, opposed to the club's push to make women wear the red cap, broke into its meeting by Saint-Eustache. The brawl gave the Convention its excuse.",
+    "who_en": "Parisian women"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3305,
+     48.8625
+    ]
+   },
+   "properties": {
+    "id": 19,
+    "date": "1793-10-30",
+    "type": "voice",
+    "who": "Pauline Léon et Claire Lacombe",
+    "name_fr": "La Convention interdit les clubs de femmes",
+    "name_en": "The Convention bans women's clubs",
+    "desc_fr": "Deux jours plus tard, la Convention, réunie aux Tuileries, interdit tous les clubs et sociétés de femmes. Les femmes perdent leur principal lieu de parole politique.",
+    "desc_en": "Two days later the Convention, sitting in the Tuileries, banned all women's clubs and societies. Women lost their main place to speak in politics.",
+    "who_en": "Pauline Léon and Claire Lacombe"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3212,
+     48.8655
+    ]
+   },
+   "properties": {
+    "id": 20,
+    "date": "1793-11-03",
+    "type": "prison",
+    "who": "Olympe de Gouges",
+    "name_fr": "L'exécution d'Olympe de Gouges",
+    "name_en": "The execution of Olympe de Gouges",
+    "desc_fr": "Arrêtée pour une affiche qui proposait de laisser les Français choisir leur régime, Olympe de Gouges est guillotinée place de la Révolution.",
+    "desc_en": "Arrested over a poster proposing that the French vote on their form of government, Olympe de Gouges was guillotined on the Place de la Révolution.",
+    "who_en": "Olympe de Gouges"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3391,
+     48.8497
+    ]
+   },
+   "properties": {
+    "id": 21,
+    "date": "1794-04-04",
+    "type": "life",
+    "who": "Lucile Desmoulins",
+    "name_fr": "L'arrestation de Lucile Desmoulins",
+    "name_en": "Lucile Desmoulins arrested",
+    "desc_fr": "Après l'arrestation de son mari Camille, Lucile Desmoulins est arrêtée à son tour près du Théâtre-Français, l'actuel Odéon. Elle est guillotinée le 13 avril 1794.",
+    "desc_en": "After her husband Camille was arrested, Lucile Desmoulins was taken in turn near the Théâtre-Français, today's Odéon. She was guillotined on April 13, 1794.",
+    "who_en": "Lucile Desmoulins"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3959,
+     48.8483
+    ]
+   },
+   "properties": {
+    "id": 22,
+    "date": "1794-07-17",
+    "type": "prison",
+    "who": "Carmélites de Compiègne",
+    "name_fr": "Les carmélites de Compiègne",
+    "name_en": "The Carmelite nuns of Compiègne",
+    "desc_fr": "Seize religieuses montent à l'échafaud de la barrière du Trône en chantant. Elles sont enterrées dans les fosses communes de Picpus.",
+    "desc_en": "Sixteen nuns went to the scaffold at the Barrière du Trône singing hymns. They were buried in the mass graves at Picpus.",
+    "who_en": "Carmelites of Compiègne"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.379,
+     48.8513
+    ]
+   },
+   "properties": {
+    "id": 23,
+    "date": "1795-05-20",
+    "type": "crowd",
+    "who": "Les Parisiennes",
+    "name_fr": "L'insurrection de Prairial",
+    "name_en": "The Prairial uprising",
+    "desc_fr": "Affamées, les femmes du faubourg Saint-Antoine battent le rappel à l'aube et entraînent les hommes jusqu'à la Convention aux cris de « Du pain ! ». Après l'échec, elles sont interdites d'assister aux séances.",
+    "desc_en": "Starving, the women of the Faubourg Saint-Antoine beat the drums at dawn and led the men to the Convention, crying \"Bread!\". After the uprising failed, women were barred from watching its sessions.",
+    "who_en": "Parisian women"
+   }
+  }
+ ]
 }

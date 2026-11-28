@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paris in Revolution, 1789 to 1794</title>
+<title>Women of the Revolution in Paris, 1789 to 1795</title>
 <link rel="stylesheet" href="maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,7 @@
   .credits { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 11.5px; color: var(--soft); }
   .credits p { margin: 0 0 6px; }
   .credits a { color: var(--soft); }
-  .sample { background: #fff3cd; border: 1px solid #e8d48a; border-radius: 6px; padding: 6px 8px; font-size: 12px; margin-bottom: 4px; }
+  
 
   .toggle { display: none; }
 
@@ -84,8 +84,8 @@
     <h2 data-t="when"></h2>
     <div class="timeline">
       <div class="when" id="when"></div>
-      <input type="range" id="slider" min="0" max="71" value="71" aria-label="Timeline">
-      <div class="ends"><span>1789</span><span>1794</span></div>
+      <input type="range" id="slider" min="0" max="83" value="83" aria-label="Timeline">
+      <div class="ends"><span>1789</span><span>1795</span></div>
       <div class="row">
         <button id="play" data-t="play"></button>
         <button id="all" data-t="showAll"></button>
@@ -95,11 +95,10 @@
     <h2 data-t="events"></h2>
     <div class="legend" id="legend"></div>
 
-    <h2 data-t="quartier"></h2>
-    <select id="quartier"></select>
+    <h2 data-t="who"></h2>
+    <select id="quartier" aria-label="Who"></select>
 
     <div class="credits">
-      <p class="sample" data-t="sampleNote"></p>
       <p data-t="credits"></p>
       <p data-t="mapBy"></p>
     </div>
@@ -111,34 +110,34 @@
 // ---------------------------------------------------------------------------
 // Settings. Swap the data file and categories here; nothing else needs editing.
 // ---------------------------------------------------------------------------
-var DATA_URL = "sites.geojson";        // points: date, type, quartier, name_fr/en, desc_fr/en
-var QUARTIERS_URL = "quartiers.geojson"; // optional outlines; the map works without it
+var DATA_URL = "sites.geojson";        // points: date (YYYY-MM-DD or YYYY-MM), type, who, name_fr/en, desc_fr/en
+var FILTER = "who";                    // field used by the drop-down filter
 var START = { y: 1789, m: 1 };         // first month on the timeline
-var MONTHS = 72;                       // Jan 1789 to Dec 1794
+var MONTHS = 84;                       // Jan 1789 to Dec 1795
 
 var TYPES = [
-  { id: "uprising", color: "#8c2f39", fr: "Insurrections et journées", en: "Uprisings" },
-  { id: "assembly", color: "#2c6a88", fr: "Assemblées et clubs",      en: "Assemblies and clubs" },
-  { id: "justice",  color: "#3b3b3b", fr: "Justice et exécutions",     en: "Justice and executions" },
-  { id: "festival", color: "#c08a2c", fr: "Fêtes révolutionnaires", en: "Revolutionary festivals" }
+  { id: "crowd",  color: "#8c2f39", fr: "Foules et journées",          en: "Crowds and uprisings" },
+  { id: "voice",  color: "#2c6a88", fr: "Écrits, salons et clubs",     en: "Writing, salons and clubs" },
+  { id: "life",   color: "#c08a2c", fr: "Vies et destins",             en: "Lives and fates" },
+  { id: "prison", color: "#3b3b3b", fr: "Prison et échafaud",          en: "Prison and scaffold" }
 ];
 
 var T = {
   fr: {
-    title: "Paris en Révolution", subtitle: "Les lieux de la Révolution, quartier par quartier, de 1789 à 1794.",
-    when: "Chronologie", events: "Événements", quartier: "Quartier", allQ: "Tous les quartiers",
+    title: "Les femmes de la Révolution", subtitle: "Paris, 1789 à 1795. Elles ont marché, écrit, combattu et payé de leur vie. Suivez leur trace, lieu par lieu.",
+    when: "Chronologie", events: "Lieux", who: "Femmes", allQ: "Toutes les femmes", whoLabel: "Qui",
     allDates: "Toutes les dates", play: "▶ Lecture", pause: "❚❚ Pause", showAll: "Tout afficher", hide: "Masquer", show: "Afficher",
-    upTo: "Jusqu'à ", sampleNote: "Données d'exemple. Les 123 sites du Parcours Révolution arrivent bientôt.",
-    credits: "Sources : Parcours Révolution. Fond de carte : OpenFreeMap, © contributeurs OpenStreetMap.",
+    upTo: "Jusqu'à ",
+    credits: "Choix des lieux et textes : Deron Bennett, d'après des sources historiques publiées. Positions approximatives pour les lieux disparus. Fond de carte : OpenFreeMap, © contributeurs OpenStreetMap.",
     mapBy: "Carte par Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
     months: ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
   },
   en: {
-    title: "Paris in Revolution", subtitle: "The sites of the Revolution, quartier by quartier, 1789 to 1794.",
-    when: "Timeline", events: "Events", quartier: "Quartier", allQ: "All quartiers",
+    title: "Women of the Revolution", subtitle: "Paris, 1789 to 1795. They marched, wrote, fought and paid with their lives. Follow their trail, place by place.",
+    when: "Timeline", events: "Places", who: "Women", allQ: "All women", whoLabel: "Who",
     allDates: "All dates", play: "▶ Play", pause: "❚❚ Pause", showAll: "Show all", hide: "Hide", show: "Show",
-    upTo: "Up to ", sampleNote: "Sample data. The 123 Parcours Révolution sites are coming soon.",
-    credits: "Sources: Parcours Révolution. Basemap: OpenFreeMap, © OpenStreetMap contributors.",
+    upTo: "Up to ",
+    credits: "Site selection and text: Deron Bennett, from published historical sources. Locations of vanished buildings are approximate. Basemap: OpenFreeMap, © OpenStreetMap contributors.",
     mapBy: "Map by Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
     months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
   }
@@ -158,7 +157,9 @@ function monthLabel(i) {
   return T[lang].months[m] + " " + y;
 }
 function fmtDate(iso) {
-  var p = iso.split("-"), d = parseInt(p[2], 10), m = T[lang].months[parseInt(p[1], 10) - 1];
+  var p = iso.split("-"), m = T[lang].months[parseInt(p[1], 10) - 1];
+  if (p.length < 3) return m + " " + p[0];
+  var d = parseInt(p[2], 10);
   return lang === "fr" ? d + " " + m + " " + p[0] : m + " " + d + ", " + p[0];
 }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
@@ -173,14 +174,6 @@ map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-ri
 map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
 map.on("load", function () {
-  // Optional quartier outlines
-  fetch(QUARTIERS_URL).then(function (r) { return r.ok ? r.json() : null; }).then(function (q) {
-    if (!q) return;
-    map.addSource("quartiers", { type: "geojson", data: q });
-    map.addLayer({ id: "quartiers-line", type: "line", source: "quartiers",
-      paint: { "line-color": "#8c2f39", "line-opacity": .35, "line-width": 1.2, "line-dasharray": [3, 2] } }, TYPES[0].id);
-  }).catch(function () {});
-
   fetch(DATA_URL).then(function (r) { return r.json(); }).then(function (data) {
     data.features.forEach(function (f) { f.properties.month = monthIndex(f.properties.date); });
     state.data = data;
@@ -212,13 +205,15 @@ map.on("load", function () {
   });
 });
 
+function whoLabel(p) { return (lang === "en" && p[FILTER + "_en"]) || p[FILTER]; }
+
 function popup(f, lngLat) {
   var p = f.properties;
   new maplibregl.Popup({ offset: 10 }).setLngLat(lngLat).setHTML(
     "<div class='pop-date'>" + esc(fmtDate(p.date)) + "</div>" +
     "<div class='pop-name'>" + esc(p["name_" + lang]) + "</div>" +
     "<div>" + esc(p["desc_" + lang]) + "</div>" +
-    "<div class='pop-q'>" + esc(T[lang].quartier) + (lang === "fr" ? " : " : ": ") + esc(p.quartier) + "</div>"
+    "<div class='pop-q'>" + esc(T[lang].whoLabel) + (lang === "fr" ? " : " : ": ") + esc(whoLabel(p)) + "</div>"
   ).addTo(map);
 }
 
@@ -226,7 +221,7 @@ function applyFilters() {
   if (!state.data) return;
   TYPES.forEach(function (t) {
     var f = ["all", ["==", ["get", "type"], t.id], ["<=", ["get", "month"], state.month]];
-    if (state.quartier) f.push(["==", ["get", "quartier"], state.quartier]);
+    if (state.quartier) f.push(["==", ["get", FILTER], state.quartier]);
     map.setFilter(t.id, f);
     map.setLayoutProperty(t.id, "visibility", state.hidden[t.id] ? "none" : "visible");
   });
@@ -234,7 +229,7 @@ function applyFilters() {
   var counts = {};
   state.data.features.forEach(function (f) {
     var p = f.properties;
-    if (p.month <= state.month && (!state.quartier || p.quartier === state.quartier)) counts[p.type] = (counts[p.type] || 0) + 1;
+    if (p.month <= state.month && (!state.quartier || p[FILTER] === state.quartier)) counts[p.type] = (counts[p.type] || 0) + 1;
   });
   TYPES.forEach(function (t) { var el = document.getElementById("count-" + t.id); if (el) el.textContent = counts[t.id] || 0; });
 }
@@ -254,10 +249,10 @@ function buildLegend() {
 function buildQuartiers() {
   var sel = document.getElementById("quartier");
   var names = {};
-  if (state.data) state.data.features.forEach(function (f) { names[f.properties.quartier] = 1; });
+  if (state.data) state.data.features.forEach(function (f) { names[f.properties[FILTER]] = whoLabel(f.properties); });
   sel.innerHTML = "<option value=''>" + esc(T[lang].allQ) + "</option>" +
-    Object.keys(names).sort(function (a, b) { return a.localeCompare(b, "fr"); }).map(function (n) {
-      return "<option" + (n === state.quartier ? " selected" : "") + ">" + esc(n) + "</option>";
+    Object.keys(names).sort(function (a, b) { return names[a].localeCompare(names[b], lang); }).map(function (n) {
+      return "<option value=\"" + esc(n) + "\"" + (n === state.quartier ? " selected" : "") + ">" + esc(names[n]) + "</option>";
     }).join("");
 }
 
