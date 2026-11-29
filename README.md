@@ -18,6 +18,9 @@ A bilingual (French and English) web map that follows the women of the French Re
 | --- | --- |
 | `index.html` | The map page. Settings (data file, filter field, categories, colors, timeline range) are at the top of the script. |
 | `sites.geojson` | 23 sites as points. Fields: `id`, `date` (YYYY-MM-DD, or YYYY-MM when the day is uncertain), `type`, `who`, `who_en`, `name_fr`, `name_en`, `desc_fr`, `desc_en`. |
+| `plan-1790.pmtiles` | The 1790 Mondhare et Jean plan of Paris as WebP web tiles (zoom 11 to 16), shown by the 1790 / Today switch. |
+| `style.json` | The parchment basemap style (OpenFreeMap vector tiles). |
+| `pmtiles.js` | PMTiles reader for MapLibre. |
 | `maplibre-gl.js`, `maplibre-gl.css` | Local copy of MapLibre GL JS 5, so the map never depends on a CDN. |
 
 ## Place categories
@@ -32,6 +35,7 @@ A bilingual (French and English) web map that follows the women of the French Re
 ## Sources and credits
 
 - Site selection, dates and text: Deron Bennett, from published historical sources. Many of the buildings are gone, so their locations are approximate.
+- 1790 plan: *Plan de la ville et faubourg de Paris* (Mondhare et Jean, 1790), georeferenced by the Harvard Map Collection, Harvard College Library. For educational, non-commercial use only.
 - Basemap: [OpenFreeMap](https://openfreemap.org), © OpenStreetMap contributors
 - Map library: [MapLibre GL JS](https://maplibre.org)
 - Map by Deron Bennett, [rokpangolin.github.io](https://rokpangolin.github.io/)
