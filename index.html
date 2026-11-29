@@ -56,6 +56,30 @@
 
   .toggle { display: none; }
 
+  .tourbtn { width: 100%; margin-top: 10px; font: 600 13px var(--sans); padding: 8px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+  .aboutlink { background: none; border: 0; padding: 0; font: 600 11.5px var(--sans); color: var(--ink); text-decoration: underline; cursor: pointer; }
+
+  .tourbar { position: absolute; z-index: 3; left: 50%; bottom: 28px; transform: translateX(-50%); display: none; align-items: center; gap: 6px;
+    background: var(--ink); color: #fff; border-radius: 99px; padding: 6px 8px 6px 16px; box-shadow: 0 6px 24px rgba(27,40,48,.3); font: 500 13px var(--sans); white-space: nowrap; }
+  .tourbar.on { display: flex; }
+  .tourbar .who { font-family: var(--serif); font-size: 15px; margin-right: 6px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  .tourbar .step { color: #b9c3c9; margin-right: 4px; }
+  .tourbar button { border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 13px var(--sans); padding: 6px 12px; border-radius: 99px; cursor: pointer; }
+  .tourbar button:disabled { opacity: .35; cursor: default; }
+  .tourbar #tour-x { background: none; padding: 6px 8px; }
+
+  .pop-src { font-size: 11.5px; color: var(--soft); margin-top: 6px; font-style: italic; }
+
+  .overlay { position: fixed; inset: 0; z-index: 10; background: rgba(27,40,48,.45); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .overlay.on { display: flex; }
+  .about { background: var(--paper); border-radius: 10px; max-width: 640px; width: 100%; max-height: 100%; overflow-y: auto; padding: 26px 30px 22px; box-shadow: 0 12px 40px rgba(0,0,0,.25); position: relative; }
+  .about h3 { font: 500 26px/1.15 var(--serif); margin: 0 0 12px; }
+  .about h4 { font: 600 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); margin: 20px 0 8px; }
+  .about p { margin: 0 0 10px; }
+  .about ul { margin: 0; padding-left: 18px; }
+  .about li { margin-bottom: 6px; font-size: 13px; }
+  .about .close { position: absolute; top: 12px; right: 14px; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--soft); }
+
   .maplibregl-popup-content { font: 14px/1.5 var(--sans); padding: 14px 16px; border-radius: 8px; max-width: 280px; }
   .pop-date { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
   .pop-name { font: 500 19px/1.2 var(--serif); margin: 2px 0 6px; }
@@ -64,6 +88,9 @@
   @media (max-width: 640px) {
     .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 12px 12px 0 0; }
     .panel.closed .body { display: none; }
+    .tourbar { bottom: auto; top: 12px; max-width: calc(100% - 24px); }
+    .tourbar .who { max-width: 110px; }
+    .about { padding: 22px 20px 18px; }
     .toggle { display: inline-block; border: 1px solid var(--rule); background: #fff; border-radius: 99px; font: 600 12px var(--sans); padding: 5px 10px; margin-top: 2px; cursor: pointer; }
     h1 { font-size: 22px; }
   }
@@ -106,11 +133,25 @@
 
     <h2 data-t="who"></h2>
     <select id="quartier" aria-label="Who"></select>
+    <button class="tourbtn" id="tourbtn"></button>
 
     <div class="credits">
       <p data-t="credits"></p>
       <p data-t="mapBy"></p>
+      <p><button class="aboutlink" id="aboutbtn" data-t="aboutLink"></button></p>
     </div>
+  </div>
+</div>
+
+<div class="tourbar" id="tourbar" role="group" aria-label="Tour">
+  <span class="who" id="tour-who"></span><span class="step" id="tour-step"></span>
+  <button id="tour-prev">&#9664;</button><button id="tour-next">&#9654;</button><button id="tour-x" aria-label="Close">&#10005;</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="about" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <button class="close" id="aboutclose" aria-label="Close">&times;</button>
+    <div id="about-body"></div>
   </div>
 </div>
 
@@ -140,6 +181,8 @@ var T = {
     allDates: "Toutes les dates", play: "▶ Lecture", pause: "❚❚ Pause", showAll: "Tout afficher", hide: "Masquer", show: "Afficher",
     upTo: "Jusqu'à ", base: "Fond de carte", b1790: "Plan de 1790", today: "Aujourd'hui",
     histCredit: "Plan de 1790 : Mondhare et Jean, Harvard Map Collection, Harvard College Library.",
+    tourAll: "▶ Faire la visite", tourHer: "▶ Suivre son histoire", tourAllName: "Toutes les femmes", sources: "Sources",
+    aboutLink: "À propos de la carte et sources",
     credits: "Choix des lieux et textes : Deron Bennett, d'après des sources historiques publiées. Positions approximatives pour les lieux disparus. Fond de carte : OpenFreeMap, © contributeurs OpenStreetMap.",
     mapBy: "Carte par Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
     months: ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
@@ -150,6 +193,8 @@ var T = {
     allDates: "All dates", play: "▶ Play", pause: "❚❚ Pause", showAll: "Show all", hide: "Hide", show: "Show",
     upTo: "Up to ", base: "Basemap", b1790: "1790 plan", today: "Today",
     histCredit: "1790 plan: Mondhare et Jean, Harvard Map Collection, Harvard College Library.",
+    tourAll: "▶ Take the tour", tourHer: "▶ Follow her story", tourAllName: "All women", sources: "Sources",
+    aboutLink: "About this map and sources",
     credits: "Site selection and text: Deron Bennett, from published historical sources. Locations of vanished buildings are approximate. Basemap: OpenFreeMap, © OpenStreetMap contributors.",
     mapBy: "Map by Deron Bennett · <a href=\"https://rokpangolin.github.io/\">rokpangolin.github.io</a>",
     months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
@@ -157,9 +202,49 @@ var T = {
 };
 
 // ---------------------------------------------------------------------------
+
+// Sources cited in the popups (keys match the "src" field in sites.geojson)
+var BIB = {
+  andress:    { short: "Andress (2005)", full: "David Andress, <i>The Terror: Civil War in the French Revolution</i>. Little, Brown, 2005." },
+  blanc:      { short: "Blanc (2003)", full: "Olivier Blanc, <i>Marie-Olympe de Gouges : une humaniste à la fin du XVIIIe siècle</i>. René Viénot, 2003." },
+  bluche:     { short: "Bluche (1986)", full: "Frédéric Bluche, <i>Septembre 1792 : logiques d'un massacre</i>. Robert Laffont, 1986." },
+  bush:       { short: "Bush (1999)", full: "William Bush, <i>To Quell the Terror: The Mystery of the Vocation of the Sixteen Carmelites of Compiègne Guillotined July 17, 1794</i>. ICS Publications, 1999." },
+  fraser:     { short: "Fraser (2001)", full: "Antonia Fraser, <i>Marie Antoinette: The Journey</i>. Weidenfeld &amp; Nicolson, 2001." },
+  godineau:   { short: "Godineau (1988)", full: "Dominique Godineau, <i>Citoyennes tricoteuses : les femmes du peuple à Paris pendant la Révolution française</i>. Alinéa, 1988. English edition: <i>The Women of Paris and Their French Revolution</i>, University of California Press, 1998." },
+  hufton:     { short: "Hufton (1992)", full: "Olwen Hufton, <i>Women and the Limits of Citizenship in the French Revolution</i>. University of Toronto Press, 1992." },
+  levy:       { short: "Levy, Applewhite &amp; Johnson (1979)", full: "Darline Gay Levy, Harriet Branson Applewhite and Mary Durham Johnson, eds., <i>Women in Revolutionary Paris, 1789–1795: Selected Documents</i>. University of Illinois Press, 1979." },
+  mazeau:     { short: "Mazeau (2009)", full: "Guillaume Mazeau, <i>Le Bain de l'histoire : Charlotte Corday et l'attentat contre Marat, 1793–2009</i>. Champ Vallon, 2009." },
+  ozouf:      { short: "Ozouf (1976)", full: "Mona Ozouf, <i>La Fête révolutionnaire, 1789–1799</i>. Gallimard, 1976." },
+  reynolds:   { short: "Reynolds (2012)", full: "Siân Reynolds, <i>Marriage and Revolution: Monsieur and Madame Roland</i>. Oxford University Press, 2012." },
+  roland:     { short: "Roland, <i>Mémoires</i>", full: "Manon Roland, <i>Mémoires</i>, written in prison in 1793; first published in 1795 as <i>Appel à l'impartiale postérité</i>." },
+  roudinesco: { short: "Roudinesco (1989)", full: "Élisabeth Roudinesco, <i>Théroigne de Méricourt : une femme mélancolique sous la Révolution</i>. Seuil, 1989." },
+  tonnesson:  { short: "Tønnesson (1959)", full: "Kåre D. Tønnesson, <i>La Défaite des sans-culottes : mouvement populaire et réaction bourgeoise en l'an III</i>. Presses universitaires d'Oslo, 1959." }
+};
+
+var ABOUT = {
+  fr: "<h3 id='about-title'>À propos de la carte</h3>" +
+    "<h4>Comment elle a été faite</h4>" +
+    "<p>Les 23 lieux ont été choisis et documentés pour cette carte, puis rédigés en français et en anglais à partir d'ouvrages d'histoire publiés (liste ci-dessous). Chaque lieu indique ses sources dans sa fenêtre.</p>" +
+    "<p>Beaucoup de ces bâtiments ont disparu. Chaque point a été placé à la main dans QGIS, en le vérifiant à la fois sur les rues actuelles et sur le plan de 1790 ; la position des bâtiments disparus est donc approximative. Quand seul le mois d'un événement est connu, seul le mois est affiché.</p>" +
+    "<p>Le plan de 1790 (Mondhare et Jean, <i>Plan de la ville et faubourg de Paris divisé en ses 48 sections</i>) a été géoréférencé par la Harvard Map Collection. Un script Python (rasterio, GDAL) l'a reprojeté en Web Mercator et découpé en tuiles WebP du zoom 11 au 16, regroupées dans un seul fichier PMTiles hébergé comme un simple fichier, sans serveur cartographique.</p>" +
+    "<p>Le fond actuel est un style « parchemin » créé pour les tuiles vectorielles d'OpenFreeMap. La carte utilise MapLibre GL JS et est publiée sur GitHub Pages.</p>" +
+    "<p><b>Outils :</b> QGIS, Python, GDAL, rasterio, PMTiles, MapLibre GL JS.</p>",
+  en: "<h3 id='about-title'>About this map</h3>" +
+    "<h4>How it was made</h4>" +
+    "<p>The 23 sites were chosen and researched for this map, then written up in French and English from published histories (listed below). Each site lists its sources in its popup.</p>" +
+    "<p>Many of these buildings are gone. Each point was placed by hand in QGIS and checked against both today's streets and the 1790 plan, so the positions of vanished buildings are approximate. Where only the month of an event is known, only the month is shown.</p>" +
+    "<p>The 1790 plan (Mondhare et Jean, <i>Plan de la ville et faubourg de Paris divisé en ses 48 sections</i>) was georeferenced by the Harvard Map Collection. A Python script (rasterio, GDAL) reprojected it to Web Mercator and cut it into WebP tiles for zooms 11 to 16, packed into a single PMTiles file that is hosted as a plain file with no map server.</p>" +
+    "<p>The modern basemap is a custom parchment style for OpenFreeMap vector tiles. The map runs on MapLibre GL JS and is published on GitHub Pages.</p>" +
+    "<p><b>Tools:</b> QGIS, Python, GDAL, rasterio, PMTiles, MapLibre GL JS.</p>"
+};
+var ABOUT_CREDITS = {
+  fr: "<h4>Crédits</h4><p>Carte, recherche et textes : Deron Bennett. Plan de 1790 : Harvard Map Collection, Harvard College Library, pour un usage éducatif et non commercial. Fond de carte : OpenFreeMap, © contributeurs OpenStreetMap.</p>",
+  en: "<h4>Credits</h4><p>Map, research and text: Deron Bennett. 1790 plan: Harvard Map Collection, Harvard College Library, for educational, non-commercial use. Basemap: OpenFreeMap, © OpenStreetMap contributors.</p>"
+};
+
 var lang = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
 try { lang = localStorage.getItem("pr-lang") || lang; } catch (e) {}
-var state = { month: MONTHS - 1, quartier: "", hidden: {}, data: null, timer: null, base: "1790", hasHistoric: false };
+var state = { month: MONTHS - 1, quartier: "", hidden: {}, data: null, timer: null, base: "1790", hasHistoric: false, tour: null };
 
 var protocol = new pmtiles.Protocol();
 maplibregl.addProtocol("pmtiles", protocol.tile);
@@ -234,13 +319,21 @@ map.on("load", function () {
 
 function whoLabel(p) { return (lang === "en" && p[FILTER + "_en"]) || p[FILTER]; }
 
+var currentPopup = null;
+function srcLine(p) {
+  if (!p.src) return "";
+  var parts = String(p.src).split(",").map(function (k) { return BIB[k] ? BIB[k].short : ""; }).filter(Boolean);
+  return parts.length ? "<div class='pop-src'>" + T[lang].sources + (lang === "fr" ? " : " : ": ") + parts.join("; ") + "</div>" : "";
+}
 function popup(f, lngLat) {
   var p = f.properties;
-  new maplibregl.Popup({ offset: 10 }).setLngLat(lngLat).setHTML(
+  if (currentPopup) currentPopup.remove();
+  currentPopup = new maplibregl.Popup({ offset: 10, maxWidth: "300px" }).setLngLat(lngLat).setHTML(
     "<div class='pop-date'>" + esc(fmtDate(p.date)) + "</div>" +
     "<div class='pop-name'>" + esc(p["name_" + lang]) + "</div>" +
     "<div>" + esc(p["desc_" + lang]) + "</div>" +
-    "<div class='pop-q'>" + esc(T[lang].whoLabel) + (lang === "fr" ? " : " : ": ") + esc(whoLabel(p)) + "</div>"
+    "<div class='pop-q'>" + esc(T[lang].whoLabel) + (lang === "fr" ? " : " : ": ") + esc(whoLabel(p)) + "</div>" +
+    srcLine(p)
   ).addTo(map);
 }
 
@@ -296,6 +389,9 @@ function render() {
   buildLegend();
   buildQuartiers();
   applyFilters();
+  document.getElementById("tourbtn").textContent = state.quartier ? T[lang].tourHer : T[lang].tourAll;
+  if (state.tour) showTourStep();
+  if (document.getElementById("overlay").classList.contains("on")) fillAbout();
   document.querySelectorAll("#base button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-base") === state.base); });
   if (state.hasHistoric) {
     map.setLayoutProperty("plan1790", "visibility", state.base === "1790" ? "visible" : "none");
@@ -317,12 +413,13 @@ document.querySelectorAll(".lang button").forEach(function (b) {
 });
 
 var slider = document.getElementById("slider");
-slider.addEventListener("input", function () { state.month = parseInt(slider.value, 10); stop(); render(); });
-document.getElementById("all").addEventListener("click", function () { stop(); state.month = MONTHS - 1; slider.value = state.month; render(); });
-document.getElementById("quartier").addEventListener("change", function (e) { state.quartier = e.target.value; applyFilters(); });
+slider.addEventListener("input", function () { if (state.tour) endTour(); state.month = parseInt(slider.value, 10); stop(); render(); });
+document.getElementById("all").addEventListener("click", function () { endTour(); stop(); state.month = MONTHS - 1; slider.value = state.month; render(); });
+document.getElementById("quartier").addEventListener("change", function (e) { state.quartier = e.target.value; endTour(); render(); });
 
 function stop() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
 document.getElementById("play").addEventListener("click", function () {
+  endTour();
   if (state.timer) { stop(); render(); return; }
   if (state.month >= MONTHS - 1) state.month = 0;
   state.timer = setInterval(function () {
@@ -336,6 +433,67 @@ document.getElementById("play").addEventListener("click", function () {
 document.getElementById("toggle").addEventListener("click", function () {
   document.getElementById("panel").classList.toggle("closed"); render();
 });
+
+// ---------------------------------------------------------------------------
+// Guided tour: one woman's sites (or all sites) in date order
+// ---------------------------------------------------------------------------
+function startTour() {
+  if (!state.data) return;
+  stop();
+  var list = state.data.features.filter(function (f) { return !state.quartier || f.properties[FILTER] === state.quartier; })
+    .slice().sort(function (a, b) { return a.properties.date < b.properties.date ? -1 : a.properties.date > b.properties.date ? 1 : a.properties.id - b.properties.id; });
+  if (!list.length) return;
+  state.hidden = {};
+  state.tour = { list: list, i: 0 };
+  if (window.innerWidth <= 640) document.getElementById("panel").classList.add("closed");
+  document.getElementById("tourbar").classList.add("on");
+  render();
+}
+function showTourStep() {
+  var t = state.tour, f = t.list[t.i];
+  state.month = f.properties.month; slider.value = state.month;
+  document.getElementById("when").textContent = T[lang].upTo + monthLabel(state.month);
+  applyFilters();
+  document.getElementById("tour-who").textContent = state.quartier ? whoLabel(f.properties) : T[lang].tourAllName;
+  document.getElementById("tour-step").textContent = (t.i + 1) + " / " + t.list.length;
+  document.getElementById("tour-prev").disabled = t.i === 0;
+  document.getElementById("tour-next").disabled = t.i === t.list.length - 1;
+  var small = window.innerWidth <= 640;
+  map.flyTo({ center: f.geometry.coordinates, zoom: Math.max(map.getZoom(), 15), speed: 0.9,
+    padding: small ? { top: 260, bottom: 40, left: 20, right: 20 } : { top: 40, bottom: 80, left: 360, right: 40 } });
+  map.once("moveend", function () { if (state.tour && state.tour.list[state.tour.i] === f) popup(f, f.geometry.coordinates); });
+}
+function endTour() {
+  if (!state.tour) return;
+  state.tour = null;
+  if (currentPopup) { currentPopup.remove(); currentPopup = null; }
+  document.getElementById("tourbar").classList.remove("on");
+  state.month = MONTHS - 1; slider.value = state.month;
+}
+document.getElementById("tourbtn").addEventListener("click", startTour);
+document.getElementById("tour-prev").addEventListener("click", function () { if (state.tour && state.tour.i > 0) { state.tour.i--; showTourStep(); } });
+document.getElementById("tour-next").addEventListener("click", function () { if (state.tour && state.tour.i < state.tour.list.length - 1) { state.tour.i++; showTourStep(); } });
+document.getElementById("tour-x").addEventListener("click", function () { endTour(); render(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { closeAbout(); if (state.tour) { endTour(); render(); } }
+  if (!state.tour) return;
+  if (e.key === "ArrowRight") document.getElementById("tour-next").click();
+  if (e.key === "ArrowLeft") document.getElementById("tour-prev").click();
+});
+
+// ---------------------------------------------------------------------------
+// About panel: method, bibliography, credits
+// ---------------------------------------------------------------------------
+function fillAbout() {
+  // BIB keys are surnames, so sorting the keys gives an alphabetical bibliography
+  var items = Object.keys(BIB).sort().map(function (k) { return BIB[k].full; });
+  document.getElementById("about-body").innerHTML = ABOUT[lang] +
+    "<h4>" + T[lang].sources + "</h4><ul>" + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" + ABOUT_CREDITS[lang];
+}
+function closeAbout() { document.getElementById("overlay").classList.remove("on"); }
+document.getElementById("aboutbtn").addEventListener("click", function () { fillAbout(); document.getElementById("overlay").classList.add("on"); });
+document.getElementById("aboutclose").addEventListener("click", closeAbout);
+document.getElementById("overlay").addEventListener("click", function (e) { if (e.target.id === "overlay") closeAbout(); });
 
 render(); // fill the panel right away, before the map and data finish loading
 </script>
